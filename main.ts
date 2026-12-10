@@ -9,29 +9,47 @@ const ENTRY =
 
 const OUTPUT_PATH = "/output/entry.txt";
 
-function main(): void {
-  // Validate: 1–140 characters, single line, not only whitespace.
-  const length = [...ENTRY].length;
+/**
+ * Validates a candidate entry: 1–140 characters, single line,
+ * not only whitespace. Throws on the first violation found.
+ */
+function validateEntry(text: string): void {
+  const length = [...text].length;
   if (length < 1 || length > 140) {
     throw new Error(`Entry must be 1-140 characters, got ${length}.`);
   }
-  if (ENTRY.includes("\n") || ENTRY.includes("\r")) {
+  if (text.includes("\n") || text.includes("\r")) {
     throw new Error("Entry must be a single line.");
   }
-  if (ENTRY.trim().length === 0) {
+  if (text.trim().length === 0) {
     throw new Error("Entry must not be only whitespace.");
   }
+}
 
-  // Write the file. mkdir recursive only ensures /output exists;
+function prepareEntry(): string {
+  return ENTRY;
+}
+
+function writeEntry(text: string): void {
+  // mkdir recursive only ensures /output exists;
   // it never deletes or recreates the directory.
   mkdirSync("/output", { recursive: true });
-  writeFileSync(OUTPUT_PATH, ENTRY, "utf8");
+  writeFileSync(OUTPUT_PATH, text, "utf8");
+}
 
-  // Read-back verification: the file must contain exactly the entry.
+function verifyEntry(text: string): string {
   const back = readFileSync(OUTPUT_PATH, "utf8");
-  if (back !== ENTRY) {
+  if (back !== text) {
     throw new Error("Read-back verification failed: file contents differ.");
   }
+  return back;
+}
+
+function main(): void {
+  const text = prepareEntry();
+  validateEntry(text);
+  writeEntry(text);
+  const back = verifyEntry(text);
 
   console.log(`Wrote ${[...back].length} characters to ${OUTPUT_PATH}`);
 }
